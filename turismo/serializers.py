@@ -20,6 +20,10 @@ class AtractivoSerializer(serializers.ModelSerializer):
 
 class PuntoRutaSerializer(serializers.ModelSerializer):
     atractivo_titulo = serializers.CharField(source="atractivo.titulo", read_only=True)
+    atractivo_latitud = serializers.DecimalField(source="atractivo.latitud", max_digits=9, decimal_places=6, read_only=True)
+    atractivo_longitud = serializers.DecimalField(source="atractivo.longitud", max_digits=9, decimal_places=6, read_only=True)
+    atractivo_direccion = serializers.CharField(source="atractivo.direccion", read_only=True)
+    atractivo_como_llegar_url = serializers.URLField(source="atractivo.como_llegar_url", read_only=True)
     class Meta: model = PuntoRuta; fields = "__all__"
 
 class RutaSerializer(serializers.ModelSerializer):

@@ -26,11 +26,45 @@ class Command(BaseCommand):
                 "longitud": lon, "estado": "publicado", "direccion": "Casablanca, Región de Valparaíso"
             })
             objs.append(obj)
-        ruta, _ = Ruta.objects.get_or_create(nombre="Casco Histórico y Museo", defaults={
-            "descripcion": "Recorrido autoguiado de demostración. Confirmar hitos y distancias en terreno.",
-            "duracion_minutos": 90, "publicada": True
-        })
-        if not ruta.puntos.exists():
-            for i, obj in enumerate([objs[1], objs[2]], start=1):
-                PuntoRuta.objects.create(ruta=ruta, atractivo=obj, orden=i, nombre_hito=obj.titulo)
+        route_examples = [
+            {
+                "nombre": "Casco Histórico y Museo",
+                "nombre_en": "Historic Center and Museum",
+                "descripcion": "Conoce dos hitos de referencia del centro de Casablanca.",
+                "descripcion_en": "Discover two reference landmarks in Casablanca's town center.",
+                "duracion_minutos": 90,
+                "stops": [
+                    (objs[1], "Museo de Casablanca", "Comienza aquí y revisa la información y horarios antes de tu visita.", "Start here and check visitor information and opening hours before your visit."),
+                    (objs[2], "Centro de Casablanca", "Continúa al centro de Casablanca. Abre la navegación para consultar el trayecto actualizado.", "Continue to Casablanca town center. Open navigation for an up-to-date route."),
+                ],
+            },
+            {
+                "nombre": "Sabores y Viñas",
+                "nombre_en": "Flavours and Vineyards",
+                "descripcion": "Una propuesta de demostración que conecta una viña de referencia con la gastronomía local.",
+                "descripcion_en": "A sample itinerary connecting a reference vineyard with local gastronomy.",
+                "duracion_minutos": 150,
+                "stops": [
+                    (objs[0], "Viña de demostración", "Confirma ubicación, disponibilidad y horarios con el establecimiento antes de salir.", "Confirm the venue's location, availability and opening hours before setting off."),
+                    (objs[3], "Gastronomía local", "Termina el recorrido con una parada gastronómica. Consulta la navegación para llegar.", "Finish with a local food stop. Check navigation for directions."),
+                ],
+            },
+        ]
+        for example in route_examples:
+            stops = example["stops"]
+            route_fields = {key: value for key, value in example.items() if key != "stops"}
+            ruta, _ = Ruta.objects.get_or_create(nombre=example["nombre"], defaults={
+                **route_fields,
+                "publicada": True,
+            })
+            if not ruta.puntos.exists():
+                for order, (attraction, stop_name, instruction, instruction_en) in enumerate(stops, start=1):
+                    PuntoRuta.objects.create(
+                        ruta=ruta,
+                        atractivo=attraction,
+                        orden=order,
+                        nombre_hito=stop_name,
+                        instrucciones=instruction,
+                        instrucciones_en=instruction_en,
+                    )
         self.stdout.write(self.style.SUCCESS("Datos de demostración creados. Verifica coordenadas y contenidos antes de publicar."))

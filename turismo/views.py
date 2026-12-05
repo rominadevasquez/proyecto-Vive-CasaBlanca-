@@ -64,27 +64,41 @@ class EventoViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = EventoSerializer
     permission_classes = [permissions.AllowAny]
     def get_queryset(self):
-        return Evento.objects.filter(publicado=True, fecha_inicio__gte=timezone.now()).order_by("fecha_inicio")
+        qs = Evento.objects.filter(publicado=True, fecha_inicio__gte=timezone.now())
+        temporada = self.request.query_params.get("temporada")
+        if temporada in dict(Evento.TEMPORADAS):
+            qs = qs.filter(temporada=temporada)
+        return qs.order_by("fecha_inicio")
 
 @api_view(["POST"])
 @permission_classes([permissions.AllowAny])
 def crear_encuesta(request):
-    required = ["valoracion", "comentario"]
-    if any(k not in request.data for k in required):
-        return Response({"detail": "Completa los campos obligatorios."}, status=status.HTTP_400_BAD_REQUEST)
+    alternatives = {
+        "age": ["Menor de 18 años", "18 a 29 años", "30 a 44 años", "45 a 59 años", "60 años o más", "Prefiero no responder"],
+        "gender": ["Mujer", "Hombre", "No binario", "Otra identidad", "Prefiero no decirlo"],
+        "reason": ["Vacaciones o descanso", "Enoturismo", "Gastronomía", "Visita a familiares o amistades", "Trabajo o negocios", "Evento", "Otro"],
+        "lodging": ["No me alojé en Casablanca", "Cabaña", "Hotel", "Hostal o alojamiento turístico", "Casa de familiares o amistades", "Otro"],
+        "spending": ["Menos de $30.000", "$30.000 a $79.999", "$80.000 a $149.999", "$150.000 a $299.999", "$300.000 o más", "Prefiero no responder"],
+    }
+    origin = request.data.get("origin")
+    if not isinstance(origin, str) or not origin.strip() or len(origin.strip()) > 100:
+        return Response({"detail": "Indica tu ciudad, región o país (máximo 100 caracteres)."}, status=status.HTTP_400_BAD_REQUEST)
+    if request.data.get("consentimiento") is not True:
+        return Response({"detail": "Debes aceptar el uso anónimo de tus respuestas para enviar la encuesta."}, status=status.HTTP_400_BAD_REQUEST)
+    answers = {"origin": origin.strip()}
+    for field, choices in alternatives.items():
+        value = request.data.get(field)
+        if value not in choices:
+            return Response({"detail": "Completa todas las preguntas con una alternativa válida."}, status=status.HTTP_400_BAD_REQUEST)
+        answers[field] = value
     try:
-        valoracion = int(request.data["valoracion"])
-        if valoracion < 1 or valoracion > 5: raise ValueError()
         doc = {
-            "valoracion": valoracion,
-            "comentario": str(request.data["comentario"])[:1500],
-            "tipo_visita": str(request.data.get("tipo_visita", "No informado"))[:80],
+            **answers,
+            "consentimiento": True,
             "creado_en": timezone.now(),
         }
         get_db().encuestas.insert_one(doc)
-        return Response({"detail": "Gracias por compartir tu opinión."}, status=status.HTTP_201_CREATED)
-    except ValueError:
-        return Response({"detail": "La valoración debe estar entre 1 y 5."}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({"detail": "Gracias. Tu encuesta fue enviada de forma anónima."}, status=status.HTTP_201_CREATED)
     except Exception:
         return Response({"detail": "No fue posible guardar la encuesta. Intenta más tarde."}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
 
