@@ -36,6 +36,11 @@ class Migration(migrations.Migration):
             field=models.TextField(blank=True, verbose_name='Indicaciones en inglés'),
         ),
         migrations.AddField(
+            model_name='puntoruta',
+            name='nombre_hito_en',
+            field=models.CharField(blank=True, max_length=150, verbose_name='Nombre del hito en inglés'),
+        ),
+        migrations.AddField(
             model_name='ruta',
             name='descripcion_en',
             field=models.TextField(blank=True, verbose_name='Descripción en inglés'),
@@ -44,5 +49,10 @@ class Migration(migrations.Migration):
             model_name='ruta',
             name='nombre_en',
             field=models.CharField(blank=True, max_length=150, verbose_name='Nombre en inglés'),
+        ),
+        migrations.AlterField(
+            model_name='atractivo',
+            name='sitio_web',
+            field=models.URLField(blank=True, verbose_name='Página web del atractivo'),
         ),
     ]

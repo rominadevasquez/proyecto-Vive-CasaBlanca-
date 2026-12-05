@@ -16,10 +16,11 @@ class Atractivo(models.Model):
     latitud = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     longitud = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     telefono = models.CharField(max_length=40, blank=True)
-    sitio_web = models.URLField(blank=True)
+    sitio_web = models.URLField(blank=True, verbose_name="Página web del atractivo")
     como_llegar_url = models.URLField(blank=True, verbose_name="Enlace para llegar")
     imagen_url = models.URLField(blank=True)
-    estado = models.CharField(max_length=15, choices=ESTADOS, default="borrador")
+    imagen = models.ImageField(upload_to="atractivos/", blank=True, verbose_name="Imagen")
+    estado = models.CharField(max_length=15, choices=ESTADOS, default="publicado")
     creado_por = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL)
     creado_en = models.DateTimeField(auto_now_add=True)
     actualizado_en = models.DateTimeField(auto_now=True)
@@ -31,7 +32,7 @@ class Ruta(models.Model):
     descripcion = models.TextField()
     descripcion_en = models.TextField(blank=True, verbose_name="Descripción en inglés")
     duracion_minutos = models.PositiveIntegerField(default=60)
-    publicada = models.BooleanField(default=False)
+    publicada = models.BooleanField(default=True)
     def __str__(self): return self.nombre
 
 class PuntoRuta(models.Model):
@@ -39,6 +40,7 @@ class PuntoRuta(models.Model):
     atractivo = models.ForeignKey(Atractivo, on_delete=models.PROTECT, related_name="rutas")
     orden = models.PositiveIntegerField()
     nombre_hito = models.CharField(max_length=150, blank=True)
+    nombre_hito_en = models.CharField(max_length=150, blank=True, verbose_name="Nombre del hito en inglés")
     instrucciones = models.TextField(blank=True, verbose_name="Indicaciones en español")
     instrucciones_en = models.TextField(blank=True, verbose_name="Indicaciones en inglés")
     class Meta:
@@ -59,7 +61,8 @@ class Evento(models.Model):
     fecha_termino = models.DateTimeField(null=True, blank=True)
     ubicacion = models.CharField(max_length=200, blank=True)
     como_llegar_url = models.URLField(blank=True, verbose_name="Enlace para llegar")
+    imagen = models.ImageField(upload_to="eventos/", blank=True, verbose_name="Imagen")
     temporada = models.CharField(max_length=12, choices=TEMPORADAS, default="todo_ano")
     atractivo = models.ForeignKey(Atractivo, null=True, blank=True, on_delete=models.SET_NULL)
-    publicado = models.BooleanField(default=False)
+    publicado = models.BooleanField(default=True)
     def __str__(self): return self.titulo
