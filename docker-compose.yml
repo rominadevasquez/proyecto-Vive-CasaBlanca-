@@ -1,0 +1,31 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: casablanca_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: casablanca
+      POSTGRES_USER: casablanca_app
+      POSTGRES_PASSWORD: cambia_esta_clave_local
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U casablanca_app -d casablanca"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mongo:
+    image: mongo:7
+    container_name: casablanca_mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+volumes:
+  postgres_data:
+  mongo_data:

@@ -64,7 +64,7 @@ class EventoViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = EventoSerializer
     permission_classes = [permissions.AllowAny]
     def get_queryset(self):
-        qs = Evento.objects.filter(publicado=True, fecha_inicio__gte=timezone.now())
+        qs = Evento.objects.filter(publicado=True)
         temporada = self.request.query_params.get("temporada")
         if temporada in dict(Evento.TEMPORADAS):
             qs = qs.filter(temporada=temporada)
