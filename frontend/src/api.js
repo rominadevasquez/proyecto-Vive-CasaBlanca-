@@ -11,11 +11,26 @@ const api = axios.create({
 
 api.interceptors.request.use(config => {
   const token = localStorage.getItem('casablanca_access')
-  if (token) config.headers.Authorization = `Bearer ${token}`
+
+  const publicRoutes = [
+    '/atractivos/',
+    '/categorias/',
+    '/rutas/',
+    '/eventos/'
+  ]
+
+  const isPublic = config.method === 'get' &&
+    publicRoutes.some(route => config.url.startsWith(route))
+
+  if (token && !isPublic) {
+    config.headers.Authorization = `Bearer ${token}`
+  }
+
   return config
 })
 
 export default api
+
 
 
 
