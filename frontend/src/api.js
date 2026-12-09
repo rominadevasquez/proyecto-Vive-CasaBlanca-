@@ -2,11 +2,13 @@ import axios from 'axios'
 
 const apiURL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api'
 
-export const backendOrigin = new URL(apiURL).origin
+export const backendOrigin = new URL(apiURL, window.location.origin).origin
 
 const api = axios.create({
   baseURL: apiURL,
-  withCredentials: true
+  withCredentials: true,
+  xsrfCookieName: 'csrftoken',
+  xsrfHeaderName: 'X-CSRFToken'
 })
 
 api.interceptors.request.use(config => {
@@ -27,7 +29,10 @@ api.interceptors.request.use(config => {
     config.method === 'post' &&
     config.url.startsWith('/encuestas/')
 
-  if (token && !isPublicGet && !isPublicSurvey) {
+  const isAuthRoute =
+    config.url.startsWith('/auth/')
+
+  if (token && !isPublicGet && !isPublicSurvey && !isAuthRoute) {
     config.headers.Authorization = `Bearer ${token}`
   }
 
