@@ -32,3 +32,5 @@ Thumbs.db
 # Registros
 *.log
 
+
+backend/respaldo_turismo_local.json

@@ -19,10 +19,15 @@ api.interceptors.request.use(config => {
     '/eventos/'
   ]
 
-  const isPublic = config.method === 'get' &&
+  const isPublicGet =
+    config.method === 'get' &&
     publicRoutes.some(route => config.url.startsWith(route))
 
-  if (token && !isPublic) {
+  const isPublicSurvey =
+    config.method === 'post' &&
+    config.url.startsWith('/encuestas/')
+
+  if (token && !isPublicGet && !isPublicSurvey) {
     config.headers.Authorization = `Bearer ${token}`
   }
 
