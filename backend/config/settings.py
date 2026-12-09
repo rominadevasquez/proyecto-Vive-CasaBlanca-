@@ -18,6 +18,7 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 
+
 # Aplicaciones instaladas
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -25,13 +26,14 @@ INSTALLED_APPS = [
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
-    "cloudinary_storage",
     "django.contrib.staticfiles",
+    "cloudinary_storage",
     "cloudinary",
     "rest_framework",
     "corsheaders",
     "turismo",
 ]
+
 
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
